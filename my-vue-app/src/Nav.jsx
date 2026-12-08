@@ -54,6 +54,11 @@ function Nav() {
                             Quitação
                         </Link>
                     </li>
+                    <li>
+                        <Link to="/entrar" className={currentPath === "/entrar" || currentPath === "/painel" ? "active" : ""} onClick={() => setMenuAtivo(false)}>
+                            Área do Cliente
+                        </Link>
+                    </li>
                     <li className={currentPath === "/depoimentos" ? "active" : ""} onClick={() => handleSectionClick(".testimonials-section")}>
                         Depoimentos
                     </li>

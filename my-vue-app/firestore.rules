@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada cliente lê apenas o próprio financiamento; ninguém escreve pelo site.
+    // Os dados são cadastrados pelo console do Firebase (ou Admin SDK).
+    match /financiamentos/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
