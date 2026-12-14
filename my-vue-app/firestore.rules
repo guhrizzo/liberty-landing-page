@@ -1,11 +1,45 @@
 rules_version = '2';
+
+// Regras do Firestore da Área do Cliente (Liberty Car).
+//
+// Princípios:
+//  1. Tudo é negado por padrão. Só o que está liberado abaixo funciona.
+//  2. O site NUNCA escreve no banco. Os dados são cadastrados pelo console do
+//     Firebase (ou Admin SDK), que ignora estas regras.
+//  3. Cada cliente lê SOMENTE o documento cujo ID é o próprio UID.
+//  4. Não existe listagem nem consulta (query): só leitura direta por ID.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada cliente lê apenas o próprio financiamento; ninguém escreve pelo site.
-    // Os dados são cadastrados pelo console do Firebase (ou Admin SDK).
+
+    // Cliente autenticado por e-mail/senha ou Google (contas anônimas não valem).
+    function logado() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider in ['password', 'google.com'];
+    }
+
+    // Administrador (SOMENTE LEITURA). Exige as três condições juntas:
+    //  - e-mail exatamente igual ao do admin;
+    //  - e-mail verificado pelo Google;
+    //  - entrada pelo provedor Google (nunca por e-mail/senha).
+    function admin() {
+      return request.auth != null
+        && request.auth.token.email == 'gurizzo943@gmail.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    // Financiamento: documento financiamentos/<UID do cliente>.
     match /financiamentos/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if false;
+      // Cliente lê só o próprio; admin lê qualquer um (e pode listar todos).
+      allow get: if (logado() && request.auth.uid == uid) || admin();
+      allow list: if admin();
+      // Ninguém grava pelo site, nem o admin: cadastro/edição só pelo console.
+      allow create, update, delete: if false;
+    }
+
+    // Qualquer outro caminho do banco: bloqueado.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

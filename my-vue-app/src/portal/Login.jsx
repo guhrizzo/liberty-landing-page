@@ -4,6 +4,8 @@ import { ArrowLeft, CheckCircle2, Eye, EyeOff, History, Lock, Mail, ShieldCheck,
 import Logo from '../assets/LOGO-VETORIZADA.png';
 import CarBg from '../assets/PictureCarSnokeBlack.png';
 import { useAuth } from './AuthContext';
+import ErrorBox from './ErrorBox';
+import { PortalError, traduzErro } from './errors';
 import { DEMO_HINT, IS_DEMO, resetPassword } from './portalApi';
 import './portal.css';
 
@@ -64,12 +66,17 @@ export default function Login() {
     const onReset = async () => {
         setErro('');
         setAviso('');
-        if (!email) return setErro('Digite seu e-mail acima para receber o link de redefinição.');
+        if (!email) return setErro(new PortalError(
+                'Informe seu e-mail primeiro.',
+                'Para enviar o link de redefinição, precisamos saber para qual e-mail enviar.',
+                'Digite seu e-mail no campo acima e clique de novo em "Esqueci minha senha".',
+                'email-vazio',
+            ));
         try {
             await resetPassword(email);
             setAviso('Se o e-mail estiver cadastrado, enviaremos um link para redefinir a senha.');
         } catch (err) {
-            setErro(err.message);
+            setErro(traduzErro(err));
         }
     };
 
@@ -82,7 +89,7 @@ export default function Login() {
             salvarUltimoMetodo('google');
             navigate(location.state?.from || '/painel', { replace: true });
         } catch (err) {
-            setErro(err.message || 'Não foi possível entrar com o Google. Tente novamente.');
+            setErro(traduzErro(err));
             setCarregando(false);
         }
     };
@@ -96,7 +103,7 @@ export default function Login() {
             salvarUltimoMetodo('email');
             navigate(location.state?.from || '/painel', { replace: true });
         } catch (err) {
-            setErro(err.message || 'Não foi possível entrar. Tente novamente.');
+            setErro(traduzErro(err));
             setCarregando(false);
         }
     };
@@ -156,8 +163,11 @@ export default function Login() {
                             {ultimo === 'email' && <em className="portal-last">Último usado</em>}
                         </button>
 
-                        {erro && <p className="portal-error" role="alert">{erro}</p>}
+                        <ErrorBox erro={erro} />
 
+                        <Link className="portal-link" to="/proprietario">
+                            Vendi meu carro para a Liberty (sou proprietário)
+                        </Link>
                         <a
                             className="portal-link"
                             href={`https://wa.me/5514998659046?text=${encodeURIComponent('Olá, preciso de ajuda para acessar a área do cliente.')}`}
@@ -206,7 +216,7 @@ export default function Login() {
                         </div>
                     </label>
 
-                    {erro && <p className="portal-error" role="alert">{erro}</p>}
+                    <ErrorBox erro={erro} />
 
                     <button className="portal-btn" type="submit" disabled={carregando || !email || !senha}>
                         {carregando ? 'Entrando…' : 'Entrar'}

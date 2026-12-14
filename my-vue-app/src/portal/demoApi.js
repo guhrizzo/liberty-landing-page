@@ -11,6 +11,8 @@
 //   onAuthChange(cb)      -> chama cb(usuário|null); retorna função de cancelar
 //   getFinanciamento(id)  -> dados do veículo / quitação
 
+import { PortalError } from './errors';
+
 const SESSION_KEY = 'liberty:portal:session';
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -60,7 +62,14 @@ export async function signIn(email, senha) {
     const user = DEMO_USERS.find(
         (u) => u.email.toLowerCase() === String(email).trim().toLowerCase() && u.senha === senha,
     );
-    if (!user) throw new Error('E-mail ou senha incorretos.');
+    if (!user) {
+        throw new PortalError(
+            'E-mail ou senha incorretos.',
+            'Os dados informados não conferem com nenhuma conta cadastrada.',
+            'Confira o e-mail e a senha. Se esqueceu a senha, use "Esqueci minha senha".',
+            'auth/invalid-credential',
+        );
+    }
     const session = { id: user.id, nome: user.nome, email: user.email };
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     return session;
@@ -89,13 +98,25 @@ export function onAuthChange(cb) {
 }
 
 export async function resetPassword() {
-    throw new Error('Recuperação de senha indisponível no modo demonstração.');
+    throw new PortalError(
+        'Recuperação de senha indisponível.',
+        'O modo demonstração não envia e-mails de redefinição.',
+        'Use a conta de demonstração mostrada na tela de login.',
+        'demo',
+    );
 }
 
 export async function getFinanciamento(userId) {
     await delay(500);
     const data = DEMO_FINANCIAMENTOS[userId];
-    if (!data) throw new Error('Nenhum veículo encontrado para esta conta.');
+    if (!data) {
+        throw new PortalError(
+            'Nenhum veículo encontrado para esta conta.',
+            'Esta conta ainda não está vinculada a um financiamento.',
+            'Fale com a Liberty Car pelo WhatsApp.',
+            'sem-financiamento',
+        );
+    }
     return data;
 }
 

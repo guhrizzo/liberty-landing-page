@@ -65,7 +65,7 @@
     position: relative;
     display: grid;
     place-items: center;
-    padding: 24px;
+    padding: 64px 24px 24px;
     background:
         radial-gradient(circle at 80% 10%, rgba(37, 99, 235, 0.18), transparent 45%),
         var(--bg);
@@ -366,3 +366,56 @@
     .portal-grid { grid-template-columns: 1fr; }
     .portal-header-user span { display: none; }
 }
+
+/* Skeleton de carregamento */
+.portal-skeleton { display: grid; gap: 1.25rem; }
+
+.sk {
+    display: block;
+    background: linear-gradient(90deg, #1a2742 0%, #26385c 50%, #1a2742 100%);
+    background-size: 200% 100%;
+    border-radius: 0.5rem;
+    animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+.sk-gap { margin-top: 1.1rem; }
+.sk-gap-sm { margin-top: 0.6rem; }
+
+.sk-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 0 0.5rem; border-bottom: 1px solid var(--line); }
+.sk-row-line { justify-content: flex-start; gap: 1.2rem; }
+.sk-row:last-child { border-bottom: 0; }
+
+.sk-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+.sk-steps { display: grid; gap: 1.3rem; margin-top: 1.2rem; }
+.sk-step { display: flex; gap: 1rem; align-items: flex-start; }
+.sk-step > div { flex: 1; }
+
+@keyframes sk-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sk { animation: none; }
+}
+
+/* Caixa de erro com causa e solução */
+.portal-error-box { display: flex; gap: 0.7rem; align-items: flex-start; text-align: left; }
+.portal-error-icon { flex: none; margin-top: 0.1rem; }
+.portal-error-box strong { display: block; color: #ffb4ae; font-size: 0.95rem; margin-bottom: 0.25rem; }
+.portal-error-box p { margin: 0.3rem 0 0; color: #f0c4c0; font-size: 0.85rem; line-height: 1.5; }
+.portal-error-box p span { color: #fff; font-weight: 600; }
+.portal-error-box small { display: block; margin-top: 0.5rem; color: #c98c88; font-size: 0.72rem; }
+.portal-retry { justify-self: start; }
+
+/* ---- Acesso do proprietário ---- */
+.prop-card { margin: 1rem 0; text-align: left; }
+.prop-card h2 { margin: 0 0 0.25rem; font-size: 1.2rem; }
+.prop-card p { margin: 0.25rem 0; }
+.prop-etapa { margin-top: 0.75rem !important; font-weight: 700; color: #2563eb; }
+.prop-etapas { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.75rem; }
+.prop-etapas li { display: flex; gap: 0.6rem; opacity: 0.5; }
+.prop-etapas li svg { flex-shrink: 0; margin-top: 2px; }
+.prop-etapas li.feito { opacity: 1; color: #16a34a; }
+.prop-etapas li.atual { opacity: 1; color: #2563eb; }
+.prop-etapas li div p { margin: 0; font-size: 0.85rem; color: var(--muted); }

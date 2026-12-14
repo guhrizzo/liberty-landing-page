@@ -9,6 +9,7 @@ import {
     signOut as fbSignOut,
 } from 'firebase/auth';
 import { doc, getDoc, getFirestore } from 'firebase/firestore';
+import { PortalError, traduzErro } from './errors';
 
 // Inicialização preguiçosa: só acontece se este backend for realmente usado.
 let _svc;
@@ -27,18 +28,7 @@ function svc() {
 
 const toSession = (u) => (u ? { id: u.uid, nome: u.displayName || u.email.split('@')[0], email: u.email } : null);
 
-const MENSAGENS = {
-    'auth/invalid-credential': 'E-mail ou senha incorretos.',
-    'auth/invalid-email': 'E-mail inválido.',
-    'auth/user-disabled': 'Esta conta está desativada. Fale com a Liberty Car.',
-    'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
-    'auth/network-request-failed': 'Sem conexão. Verifique sua internet.',
-    'auth/popup-closed-by-user': 'Login com o Google cancelado.',
-    'auth/cancelled-popup-request': 'Login com o Google cancelado.',
-    'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Libere pop-ups e tente de novo.',
-    'auth/account-exists-with-different-credential': 'Já existe uma conta com este e-mail. Entre com e-mail e senha.',
-};
-const traduz = (e) => new Error(MENSAGENS[e.code] || 'Não foi possível concluir. Tente novamente.');
+const traduz = traduzErro;
 
 export async function signIn(email, senha) {
     try {
@@ -78,14 +68,21 @@ export async function resetPassword(email) {
 }
 
 export async function getFinanciamento(userId) {
+    let snap;
     try {
-        const snap = await getDoc(doc(svc().db, 'financiamentos', userId));
-        if (!snap.exists()) throw new Error('Nenhum veículo encontrado para esta conta. Fale com a Liberty Car.');
-        return snap.data();
+        snap = await getDoc(doc(svc().db, 'financiamentos', userId));
     } catch (e) {
-        if (e.code === 'permission-denied') throw new Error('Sem permissão para ver estes dados.');
-        throw e;
+        throw traduz(e);
     }
+    if (!snap.exists()) {
+        throw new PortalError(
+            'Nenhum veículo encontrado para esta conta.',
+            'Você entrou com sucesso, mas esta conta ainda não está vinculada a um financiamento. Isso acontece quando o e-mail usado no login é diferente do e-mail cadastrado na Liberty Car, ou quando o cadastro ainda não foi concluído.',
+            'Saia e entre com o mesmo e-mail que você informou à Liberty Car. Se o problema continuar, fale com a Liberty Car pelo WhatsApp.',
+            'sem-financiamento',
+        );
+    }
+    return snap.data();
 }
 
 export const IS_DEMO = false;

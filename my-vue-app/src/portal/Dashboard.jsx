@@ -3,28 +3,105 @@ import { Link } from 'react-router-dom';
 import { Car, CalendarClock, Check, FileText, LogOut, MessageCircle } from 'lucide-react';
 import Logo from '../assets/LOGO-VETORIZADA.png';
 import { useAuth } from './AuthContext';
+import ErrorBox from './ErrorBox';
+import { traduzErro } from './errors';
 import { getFinanciamento } from './portalApi';
 import './portal.css';
 
 const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dataBR = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR') : '—');
 
+// Bloco cinza animado usado enquanto os dados carregam.
+const Sk = ({ w = '100%', h = '1rem', r, className = '' }) => (
+    <span className={`sk ${className}`} style={{ width: w, height: h, borderRadius: r }} aria-hidden="true" />
+);
+
+function DashboardSkeleton() {
+    return (
+        <div className="portal-skeleton" role="status" aria-busy="true" aria-label="Carregando seus dados">
+            <section className="portal-grid">
+                <article className="portal-card">
+                    <Sk w="8rem" h="0.8rem" />
+                    <Sk w="70%" h="1.6rem" className="sk-gap" />
+                    {[0, 1, 2, 3, 4].map((i) => (
+                        <div key={i} className="sk-row">
+                            <Sk w="4rem" h="0.9rem" />
+                            <Sk w={`${5 + (i % 3) * 2}rem`} h="0.9rem" />
+                        </div>
+                    ))}
+                </article>
+
+                <article className="portal-card">
+                    <Sk w="11rem" h="0.8rem" />
+                    <Sk w="6rem" h="3rem" className="sk-gap" />
+                    <Sk w="100%" h="10px" r="99px" className="sk-gap" />
+                    <div className="sk-stats">
+                        {[0, 1, 2, 3].map((i) => (
+                            <div key={i}>
+                                <Sk w="5rem" h="0.75rem" />
+                                <Sk w="7rem" h="1.1rem" className="sk-gap-sm" />
+                            </div>
+                        ))}
+                    </div>
+                </article>
+            </section>
+
+            <section className="portal-card">
+                <Sk w="12rem" h="0.8rem" />
+                <div className="sk-steps">
+                    {[0, 1, 2, 3].map((i) => (
+                        <div key={i} className="sk-step">
+                            <Sk w="28px" h="28px" r="50%" />
+                            <div>
+                                <Sk w={`${40 + (i % 2) * 15}%`} h="1rem" />
+                                <Sk w="75%" h="0.8rem" className="sk-gap-sm" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            <section className="portal-grid">
+                <article className="portal-card">
+                    <Sk w="6rem" h="0.8rem" />
+                    {[0, 1, 2, 3].map((i) => (
+                        <div key={i} className="sk-row sk-row-line">
+                            <Sk w="2rem" h="0.9rem" />
+                            <Sk w="6rem" h="0.9rem" />
+                            <Sk w="5rem" h="0.9rem" />
+                            <Sk w="4.5rem" h="1.3rem" r="99px" />
+                        </div>
+                    ))}
+                </article>
+                <article className="portal-card">
+                    <Sk w="7rem" h="0.8rem" />
+                    <Sk h="2.6rem" r="0.7rem" className="sk-gap" />
+                    <Sk h="2.6rem" r="0.7rem" className="sk-gap-sm" />
+                    <Sk h="3rem" r="99px" className="sk-gap" />
+                </article>
+            </section>
+        </div>
+    );
+}
+
 const STATUS_PARCELA = { paga: 'Paga', aberta: 'Em aberto', futura: 'A vencer' };
 
 export default function Dashboard() {
     const { user, signOut } = useAuth();
     const [dados, setDados] = useState(null);
-    const [erro, setErro] = useState('');
+    const [erro, setErro] = useState(null);
+    const [tentativa, setTentativa] = useState(0);
 
     useEffect(() => {
         let ativo = true;
+        setErro(null);
         getFinanciamento(user.id)
             .then((d) => ativo && setDados(d))
-            .catch((e) => ativo && setErro(e.message));
+            .catch((e) => ativo && setErro(traduzErro(e)));
         return () => {
             ativo = false;
         };
-    }, [user.id]);
+    }, [user.id, tentativa]);
 
     const pct = dados ? Math.round((dados.valorPago / dados.valorTotal) * 100) : 0;
     const saldo = dados ? dados.valorTotal - dados.valorPago : 0;
@@ -48,8 +125,13 @@ export default function Dashboard() {
                 <h1>Olá, {primeiroNome}</h1>
                 <p className="portal-sub">Veja como está a quitação do seu veículo.</p>
 
-                {erro && <p className="portal-error" role="alert">{erro}</p>}
-                {!dados && !erro && <p className="portal-loading">Carregando seus dados…</p>}
+                <ErrorBox erro={erro} />
+                {erro && (
+                    <button type="button" className="portal-ghost portal-retry" onClick={() => setTentativa((n) => n + 1)}>
+                        Tentar novamente
+                    </button>
+                )}
+                {!dados && !erro && <DashboardSkeleton />}
 
                 {dados && (
                     <>
