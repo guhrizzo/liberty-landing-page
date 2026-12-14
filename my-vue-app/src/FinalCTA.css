@@ -1,0 +1,127 @@
+.final-cta {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(60px, 9vw, 110px) 5%;
+    background: linear-gradient(135deg, #0b1b3a 0%, #0f3a8a 55%, #1d6fe8 100%);
+    color: #fff;
+    text-align: center;
+}
+
+.final-cta-glow {
+    position: absolute;
+    top: -40%;
+    left: 50%;
+    width: 700px;
+    height: 700px;
+    transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(56, 182, 255, 0.35) 0%, rgba(56, 182, 255, 0) 65%);
+    pointer-events: none;
+}
+
+.final-cta-inner {
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+}
+
+.final-cta h2 {
+    font-size: clamp(1.8rem, 4.5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.final-cta p {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    line-height: 1.6;
+    color: #dbeafe;
+    max-width: 600px;
+}
+
+.final-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 6px;
+}
+
+.final-cta-btn,
+.final-cta-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 17px 36px;
+    border-radius: 50px;
+    font-size: 17px;
+    font-weight: 700;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.final-cta-btn {
+    background: #f7f9fc;
+    color: #0f3a8a;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.final-cta-btn svg {
+    transition: transform 0.25s ease;
+}
+
+.final-cta-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
+}
+
+.final-cta-btn:hover svg {
+    transform: translateX(5px);
+}
+
+.final-cta-btn-ghost {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(6px);
+}
+
+.final-cta-btn-ghost:hover {
+    transform: translateY(-3px);
+    background: #25D366;
+    border-color: #25D366;
+    box-shadow: 0 14px 34px rgba(37, 211, 102, 0.45);
+}
+
+.final-cta-points {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 28px;
+    margin-top: 4px;
+}
+
+.final-cta-points li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    color: #bfdbfe;
+}
+
+@media (max-width: 600px) {
+    .final-cta-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .final-cta-btn,
+    .final-cta-btn-ghost {
+        width: 100%;
+        padding: 16px 24px;
+    }
+}

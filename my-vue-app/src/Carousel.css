@@ -39,9 +39,12 @@
 }
 
 .carousel-header h2 {
-  font-size: 32px;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   margin-top: 15px;
-  color: #1a1a1a;
+  color: #111827;
 }
 
 .carousel-wrapper {
@@ -251,8 +254,7 @@
   }
 
   .carousel-header h2{
-    font-size: 20px;
-    font-weight: 700;
+    font-size: 1.6rem;
     margin-bottom: 0;
   }
 }

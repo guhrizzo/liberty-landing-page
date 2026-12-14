@@ -14,6 +14,7 @@ import Shorts from './Shorts'
 import FAQ from './FAQ'
 import TestimonialsSection from './testimonials'
 import Explication from './Explication'
+import FinalCTA from './FinalCTA'
 
 function Quitacao() {
     const scrollWrapper = useRef(null);
@@ -117,6 +118,7 @@ function Quitacao() {
                     <Shorts />
                     <TestimonialsSection />
                     <FAQ />
+                    <FinalCTA />
                     <Footer />
                 </div>
             </div>

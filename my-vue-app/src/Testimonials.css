@@ -1,6 +1,6 @@
 .testimonials-section {
     padding: 80px 5%;
-    background-color: #fcfcfc; /* Fundo Branco */
+    background: linear-gradient(180deg, #eaf1fa 0%, #f3f7fc 100%);
     overflow: hidden;
     width: 100dvw;
 }
@@ -15,13 +15,18 @@
     background: rgba(37, 99, 235, 0.1);
     padding: 6px 16px;
     border-radius: 50px;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
 .testimonials-header h2 {
-    color: #1a1a1a; /* Texto Escuro */
-    font-size: 36px;
+    color: #111827;
+    font-size: clamp(1.7rem, 4vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
     margin: 15px 0;
 }
 
@@ -43,13 +48,19 @@
     background: #f7f9fc;
     padding: 30px;
     border-radius: 24px;
-    border: 1px solid #f0f0f0; /* Borda quase invisível */
+    border: 1px solid #dbe6f3;
     position: relative;
     display: flex;
     flex-direction: column;
     transition: all 0.3s ease;
     /* Sombra elegante em vez de brilho */
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 10px 30px rgba(30, 64, 120, 0.06);
+}
+
+.testimonial-card:hover {
+    transform: translateY(-6px);
+    border-color: #bfdbfe;
+    box-shadow: 0 22px 45px rgba(37, 99, 235, 0.14);
 }
 
 .quote-icon {
@@ -79,7 +90,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    border-top: 1px solid #f5f5f5;
+    border-top: 1px solid #e3ebf5;
     padding-top: 20px;
 }
 

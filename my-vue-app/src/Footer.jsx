@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import './Footer.css'
 import Logo from './assets/LOGO-VETORIZADA.png'
 import { Instagram, MessageCircle, Code2, Copyright, MapPin, FileText } from 'lucide-react'
@@ -24,6 +25,14 @@ function Footer() {
                             <MessageCircle size={20} />
                         </a>
                     </div>
+                </div>
+
+                {/* Coluna: Links úteis */}
+                <div className='foot-column'>
+                    <h4 className='foot-title'>Navegação</h4>
+                    <Link to="/" className='foot-link'>Home</Link>
+                    <Link to="/aguarde" className='foot-link'>Quitação</Link>
+                    <Link to="/entrar" className='foot-link'>Área do Cliente</Link>
                 </div>
 
                 {/* Coluna 2: Informações Legais */}
