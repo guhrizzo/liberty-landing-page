@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, ExternalLink } from 'lucide-react'; // Ícones modernos
+import { Menu, X, User } from 'lucide-react'; // Ícones modernos
 import Logo from './assets/LOGO-VETORIZADA.png';
 import { scrollToSection } from './smoothScroll';
 import './Nav.css';
@@ -54,7 +54,7 @@ function Nav() {
                             Quitação
                         </Link>
                     </li>
-                    <li>
+                    <li className="nav-client-mobile">
                         <Link to="/entrar" className={currentPath === "/entrar" || currentPath === "/painel" ? "active" : ""} onClick={() => setMenuAtivo(false)}>
                             Área do Cliente
                         </Link>
@@ -79,6 +79,10 @@ function Nav() {
 
             {/* Botão de Contato Desktop */}
             <div className="nav-actions">
+                <Link to="/entrar" className={`btn-client-area ${currentPath === "/entrar" || currentPath === "/painel" ? "active" : ""}`}>
+                    <User size={16} />
+                    Área do Cliente
+                </Link>
                 <a href={`https://wa.me/5514998659046?text=${encodeURIComponent("Vim pelo site, gostaria de vender meu veículo financiado, pode me orientar ?")}`} target='_blank' rel='noopener noreferrer' className="btn-contact-desktop">
                     Falar com Especialista
                 </a>

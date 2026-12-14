@@ -8,7 +8,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 6%;
+    padding: 0 4%;
     position: fixed;
     top: 0;
     left: 0;
@@ -18,7 +18,7 @@
 }
 
 .nav-container.scrolled {
-    background: #ffffff;
+    background: #f7f9fc;
     height: 75px;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
 
@@ -28,6 +28,10 @@
     }
 
 
+}
+
+.logo-link {
+    flex-shrink: 0;
 }
 
 /* Logo */
@@ -53,7 +57,7 @@
     text-decoration: none;
     color: #ffffff;
     font-weight: 600;
-    font-size: 15px;
+    font-size: 16px;
     cursor: pointer;
     transition: 0.3s ease;
 }
@@ -62,7 +66,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 35px;
+    gap: 64px;
     list-style: none;
     align-items: center;
 }
@@ -117,6 +121,52 @@
     box-shadow: 0 6px 20px rgba(37, 211, 102, 0.45);
 }
 
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.btn-client-area {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 20px;
+    border-radius: 50px;
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.btn-client-area:hover,
+.btn-client-area.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+    transform: scale(1.05);
+}
+
+.nav-container.scrolled .btn-client-area {
+    border-color: #2563eb;
+    color: #2563eb;
+    background: transparent;
+}
+
+.nav-container.scrolled .btn-client-area:hover,
+.nav-container.scrolled .btn-client-area.active {
+    background: #2563eb;
+    color: #fff;
+}
+
+.nav-client-mobile {
+    display: none;
+}
+
 /* ============================================================
    MENU MOBILE
    ============================================================ */
@@ -130,6 +180,37 @@
     cursor: pointer;
     z-index: 1101;
     color: #ffffff;
+}
+
+/* Larguras intermediárias: compacta a barra para nada se sobrepor */
+@media (min-width: 751px) and (max-width: 1150px) {
+    .nav-container {
+        padding: 0 3%;
+    }
+
+    .navbar ul {
+        gap: 18px;
+    }
+
+    .navbar ul a,
+    .navbar ul li {
+        font-size: 14px;
+    }
+
+    .nav-cta-mobile {
+        display: none;
+    }
+
+    .nav-actions {
+        gap: 10px;
+    }
+
+    .btn-client-area,
+    .btn-contact-desktop {
+        font-size: 13px;
+        padding: 8px 14px;
+        white-space: nowrap;
+    }
 }
 
 @media (max-width: 750px) {
@@ -148,8 +229,13 @@
         z-index: 9999;
     }
 
-    .btn-contact-desktop {
+    .btn-contact-desktop,
+    .btn-client-area {
         display: none;
+    }
+
+    .nav-client-mobile {
+        display: list-item;
     }
 
     .logo {
@@ -175,7 +261,7 @@
         right: -100%;
         width: 75%;
         height: 100vh;
-        background: #ffffff;
+        background: #f7f9fc;
 
 
         padding-top: 120px;

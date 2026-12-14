@@ -1,10 +1,43 @@
 import './BrokenCar.css';
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowRight, MessageCircle, Check, ChevronDown } from 'lucide-react';
 import { scrollToSection } from './smoothScroll';
 
+const WHATSAPP_URL = `https://wa.me/5514998659046?text=${encodeURIComponent('Vim pelo site, gostaria de vender meu veículo financiado, pode me orientar ?')}`;
+
 function BrokenCar() {
+    const heroRef = useRef(null);
+
+    // Efeito "cortina": o hero fica fixo e a próxima seção sobe por cima dele
+    useEffect(() => {
+        const media = gsap.matchMedia();
+        media.add('(prefers-reduced-motion: no-preference)', () => {
+            const hero = heroRef.current;
+            const curtain = hero.querySelector('.hero-curtain');
+            // Fixa o hero e escurece levemente conforme a seção cobre
+            const trigger = ScrollTrigger.create({
+                trigger: hero,
+                start: 'top top',
+                end: () => `+=${hero.offsetHeight}`,
+                pin: true,
+                pinSpacing: false,
+                invalidateOnRefresh: true,
+                onUpdate: (self) => { curtain.style.opacity = self.progress * 0.85; },
+            });
+            return () => {
+                trigger.kill();
+                curtain.style.opacity = 0;
+            };
+        });
+        return () => media.revert();
+    }, []);
+
     return (
         <section className='broken-car-section'>
-            <div className="img-car-hero">
+            <div className="img-car-hero" ref={heroRef}>
+                <div className="hero-curtain" />
                 <video
                     className="hero-video"
                     src="/hero-video.mp4"
@@ -26,10 +59,26 @@ function BrokenCar() {
                         segurar um carro que <span className='text-car-highlight'>já está te afundando:</span>
                     </p>
 
-                    <button className='btn-broken' onClick={() => scrollToSection(".carousel-section-container")}>
-                        Saiba mais
-                    </button>
+                    <div className="hero-actions">
+                        <button className='btn-broken' onClick={() => scrollToSection(".carousel-section-container")}>
+                            Saiba mais
+                            <ArrowRight size={20} />
+                        </button>
+                        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-broken-ghost">
+                            <MessageCircle size={20} />
+                            Falar no WhatsApp
+                        </a>
+                    </div>
+
+                    <ul className="hero-trust">
+                        <li><Check size={16} /> Análise sem compromisso</li>
+                        <li><Check size={16} /> Atendimento direto pelo WhatsApp</li>
+                    </ul>
                 </div>
+
+                <button className="hero-scroll" aria-label="Rolar para baixo" onClick={() => scrollToSection(".carousel-section-container")}>
+                    <ChevronDown size={26} />
+                </button>
             </div>
         </section>
     );

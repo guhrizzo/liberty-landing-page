@@ -33,6 +33,7 @@ export default function Carousel() {
         <Swiper
           loop={true}
           centeredSlides={true}
+          slideToClickedSlide={true}
           mousewheel={{ forceToAxis: true }}
           autoplay={{ delay: 4000, disableOnInteraction: false }}
           pagination={{ clickable: true, dynamicBullets: true }}

@@ -1,6 +1,8 @@
 .carousel-section-container {
+  position: relative;
+  z-index: 2; /* sobe por cima do hero fixo (efeito cortina) */
   padding: 80px 0;
-  background: #fdfdfd;
+  background: linear-gradient(180deg, #f3f7fc 0%, #eaf1fa 100%);
   /* Fundo levemente off-white */
   overflow: hidden;
   width: 100%;
@@ -43,7 +45,7 @@
 }
 
 .carousel-wrapper {
-  max-width: 1200px;
+  max-width: 1500px;
   margin: 0 auto 0;
 }
 
@@ -112,11 +114,11 @@
 
 /* Card Estilizado */
 .card-slide {
-  background: #ffffff;
+  background: #f7f9fc;
   border-radius: 24px;
   padding: 40px 30px;
   height: 380px;
-  cursor: text;
+  cursor: grab;
 
   display: flex;
   flex-direction: column;
@@ -124,6 +126,16 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
   border: 1px solid #f0f0f0;
   position: relative;
+}
+
+.card-slide,
+.card-slide * {
+  cursor: grab; /* mão aberta: indica arrastar, não link */
+}
+
+.mySwiper:active .card-slide,
+.mySwiper:active .card-slide * {
+  cursor: grabbing;
 }
 
 /* Ícone com Gradiente */
@@ -165,16 +177,36 @@
   right: 30px;
   font-weight: 900;
   font-size: 40px;
-  color: #e8e8e8;
-  /* Quase invisível, toque de design */
+  color: #dbe7f5;
   user-select: none;
 }
 
 /* Estados do Carrossel */
 .swiper-slide {
-  transition: all 0.5s ease;
-  opacity: 0.4;
-  scale: 0.85;
+  transition: opacity 0.5s ease, scale 0.5s ease;
+  opacity: 0.85;
+  scale: 0.92;
+  cursor: grab;
+  padding: 12px 0 30px; /* espaço para a sombra dos cards não ser cortada */
+}
+
+.swiper-slide:not(.swiper-slide-active):hover {
+  opacity: 1;
+  scale: 0.95;
+}
+
+/* Cards laterais: mais firmes e legíveis */
+.swiper-slide:not(.swiper-slide-active) .card-slide {
+  border-color: #dbe6f3;
+  box-shadow: 0 12px 28px rgba(30, 64, 120, 0.10);
+}
+
+.swiper-slide:not(.swiper-slide-active) .card-slide h3 {
+  color: #2b3445;
+}
+
+.swiper-slide:not(.swiper-slide-active) .card-slide p {
+  color: #5b6577;
 }
 
 .swiper-slide-active {
@@ -184,7 +216,7 @@
 
 .swiper-slide-active .card-slide {
   border-color: #70B8FF;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 22px 45px rgba(0, 119, 209, 0.18);
 }
 
 /* Paginação Customizada */

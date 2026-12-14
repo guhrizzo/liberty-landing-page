@@ -90,7 +90,7 @@
 /* CUSTOMIZAÇÃO DAS SETAS (SWIPER) */
 .swiper-button-next,
 .swiper-button-prev {
-  background: #ffffff !important;
+  background: #f7f9fc !important;
   color: #2563eb !important;
   width: 45px !important;
   height: 45px !important;
