@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, History, Lock, Mail, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ChevronRight, Eye, KeyRound, EyeOff, History, Lock, Mail, ShieldCheck, X } from 'lucide-react';
 import Logo from '../assets/LOGO-VETORIZADA.png';
 import CarBg from '../assets/PictureCarSnokeBlack.png';
 import { useAuth } from './AuthContext';
@@ -165,8 +165,12 @@ export default function Login() {
 
                         <ErrorBox erro={erro} />
 
-                        <Link className="portal-link" to="/proprietario">
-                            Vendi meu carro para a Liberty (sou proprietário)
+                        <Link className="portal-first" to="/proprietario">
+                            <span className="portal-first-icon"><KeyRound size={20} /></span>
+                            <span className="portal-first-text">
+                                <strong>Primeiro acesso? Acesse aqui</strong>
+                            </span>
+                            <ChevronRight size={18} />
                         </Link>
                         <a
                             className="portal-link"
@@ -174,7 +178,7 @@ export default function Login() {
                             target="_blank"
                             rel="noopener noreferrer"
                         >
-                            Primeiro acesso? Fale com a Liberty Car
+                            Precisa de ajuda? Fale com a Liberty Car
                         </a>
                     </div>
                 ) : (
@@ -228,13 +232,20 @@ export default function Login() {
                         Esqueci minha senha
                     </button>
 
+                    <Link className="portal-first" to="/proprietario">
+                        <span className="portal-first-icon"><KeyRound size={20} /></span>
+                        <span className="portal-first-text">
+                            <strong>Primeiro acesso? Acesse aqui</strong>
+                        </span>
+                        <ChevronRight size={18} />
+                    </Link>
                     <a
                         className="portal-link"
                         href={`https://wa.me/5514998659046?text=${encodeURIComponent('Olá, preciso de ajuda para acessar a área do cliente.')}`}
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        Primeiro acesso? Fale com a Liberty Car
+                        Precisa de ajuda? Fale com a Liberty Car
                     </a>
 
                     </>

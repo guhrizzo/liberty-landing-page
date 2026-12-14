@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Phone, ShieldCheck, UserRound } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, MessageCircle, Phone, ShieldCheck, UserRound } from 'lucide-react';
 import Logo from '../assets/LOGO-VETORIZADA.png';
 import CarBg from '../assets/PictureCarSnokeBlack.png';
 import ErrorBox from './ErrorBox';
@@ -98,9 +98,9 @@ export default function Proprietario() {
             <main className="portal-login-main">
                 <Link to="/entrar" className="portal-login-back"><ArrowLeft size={16} /> Área do cliente</Link>
                 <div className="portal-login-card">
-                    <div className="portal-login-badge"><ShieldCheck size={14} /> Acesso do proprietário</div>
+                    <div className="portal-login-badge"><ShieldCheck size={14} /> Acesso do proprietário</div> 
                     {passo === 'dados' && (
-                        <form onSubmit={enviar} noValidate>
+                        <form className="prop-form" onSubmit={enviar} noValidate>
                             <h1>Sou proprietário</h1>
                             <p className="portal-sub">Informe o CPF e o celular cadastrados na venda do seu veículo.</p>
                             <label className="portal-field">
@@ -119,16 +119,25 @@ export default function Proprietario() {
                             <button className="portal-btn" type="submit" disabled={carregando || soDigitos(cpf).length !== 11 || soDigitos(celular).length < 10}>
                                 {carregando ? 'Enviando…' : 'Receber código por SMS'}
                             </button>
+                            <p className="prop-dica"><ShieldCheck size={14} /> Só enviamos o SMS se o CPF e o celular forem os do seu cadastro.</p>
+                            <a
+                                className="portal-link"
+                                href={`https://wa.me/5514998659046?text=${encodeURIComponent('Olá, vendi meu carro para a Liberty e preciso de ajuda para acessar o acompanhamento da quitação.')}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <MessageCircle size={14} /> Não consegue entrar? Fale com a Liberty
+                            </a>
                         </form>
                     )}
                     {passo === 'codigo' && (
-                        <form onSubmit={confirmar} noValidate>
+                        <form className="prop-form" onSubmit={confirmar} noValidate>
                             <h1>Digite o código</h1>
                             <p className="portal-sub">Enviamos um SMS para {celular}.</p>
                             <label className="portal-field">
                                 <span>Código de 6 dígitos</span>
                                 <div className="portal-input">
-                                    <input inputMode="numeric" autoComplete="one-time-code" value={codigo} onChange={(e) => setCodigo(soDigitos(e.target.value).slice(0, 6))} placeholder="123456" required />
+                                    <input className="prop-codigo" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={codigo} onChange={(e) => setCodigo(soDigitos(e.target.value).slice(0, 6))} placeholder="123456" required />
                                 </div>
                             </label>
                             <ErrorBox erro={erro} />
@@ -141,7 +150,7 @@ export default function Proprietario() {
                         </form>
                     )}
                     {passo === 'resultado' && (
-                        <div>
+                        <div className="prop-form">
                             <h1>Sua quitação</h1>
                             {quitacoes.length === 0 && <p className="portal-sub">Nenhuma quitação encontrada para este CPF.</p>}
                             {quitacoes.map((q) => <Quitacao key={q.id} q={q} />)}
