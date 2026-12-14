@@ -66,6 +66,15 @@ export async function signIn(email, senha) {
     return session;
 }
 
+export async function signInWithGoogle() {
+    // Demonstração: simula o Google entrando com a conta de demonstração.
+    await delay(800);
+    const user = DEMO_USERS[0];
+    const session = { id: user.id, nome: user.nome, email: user.email };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    return session;
+}
+
 export async function signOut() {
     localStorage.removeItem(SESSION_KEY);
 }

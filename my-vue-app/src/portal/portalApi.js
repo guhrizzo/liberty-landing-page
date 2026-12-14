@@ -6,4 +6,4 @@ import * as firebase from './firebaseApi';
 const usaFirebase = Boolean(import.meta.env.VITE_FIREBASE_API_KEY);
 const impl = usaFirebase ? firebase : demo;
 
-export const { signIn, signOut, onAuthChange, resetPassword, getFinanciamento, IS_DEMO, DEMO_HINT } = impl;
+export const { signIn, signInWithGoogle, signOut, onAuthChange, resetPassword, getFinanciamento, IS_DEMO, DEMO_HINT } = impl;

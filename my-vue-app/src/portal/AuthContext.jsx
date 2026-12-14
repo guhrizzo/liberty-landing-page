@@ -22,12 +22,21 @@ export function AuthProvider({ children }) {
         return session;
     }, []);
 
+    const signInWithGoogle = useCallback(async () => {
+        const session = await api.signInWithGoogle();
+        setUser(session);
+        return session;
+    }, []);
+
     const signOut = useCallback(async () => {
         await api.signOut();
         setUser(null);
     }, []);
 
-    const value = useMemo(() => ({ user, loading, signIn, signOut }), [user, loading, signIn, signOut]);
+    const value = useMemo(
+        () => ({ user, loading, signIn, signInWithGoogle, signOut }),
+        [user, loading, signIn, signInWithGoogle, signOut],
+    );
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

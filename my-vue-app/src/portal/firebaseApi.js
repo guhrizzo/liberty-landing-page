@@ -1,9 +1,11 @@
 import { initializeApp } from 'firebase/app';
 import {
+    GoogleAuthProvider,
     getAuth,
     onAuthStateChanged,
     sendPasswordResetEmail,
     signInWithEmailAndPassword,
+    signInWithPopup,
     signOut as fbSignOut,
 } from 'firebase/auth';
 import { doc, getDoc, getFirestore } from 'firebase/firestore';
@@ -31,12 +33,27 @@ const MENSAGENS = {
     'auth/user-disabled': 'Esta conta está desativada. Fale com a Liberty Car.',
     'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
     'auth/network-request-failed': 'Sem conexão. Verifique sua internet.',
+    'auth/popup-closed-by-user': 'Login com o Google cancelado.',
+    'auth/cancelled-popup-request': 'Login com o Google cancelado.',
+    'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Libere pop-ups e tente de novo.',
+    'auth/account-exists-with-different-credential': 'Já existe uma conta com este e-mail. Entre com e-mail e senha.',
 };
 const traduz = (e) => new Error(MENSAGENS[e.code] || 'Não foi possível concluir. Tente novamente.');
 
 export async function signIn(email, senha) {
     try {
         const { user } = await signInWithEmailAndPassword(svc().auth, String(email).trim(), senha);
+        return toSession(user);
+    } catch (e) {
+        throw traduz(e);
+    }
+}
+
+export async function signInWithGoogle() {
+    try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const { user } = await signInWithPopup(svc().auth, provider);
         return toSession(user);
     } catch (e) {
         throw traduz(e);
