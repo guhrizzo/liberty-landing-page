@@ -1,5 +1,13 @@
 import { initializeApp } from 'firebase/app';
-import { RecaptchaVerifier, getAuth, signInWithPhoneNumber, signOut } from 'firebase/auth';
+import {
+    RecaptchaVerifier,
+    createUserWithEmailAndPassword,
+    getAuth,
+    sendPasswordResetEmail,
+    signInWithEmailAndPassword,
+    signInWithPhoneNumber,
+    signOut,
+} from 'firebase/auth';
 import { PortalError } from './errors';
 
 // Acesso do proprietário (quem vendeu o carro para a Liberty): CPF + celular + SMS.
@@ -15,10 +23,12 @@ const CONFIG = {
 
 export const PROPRIETARIO_DISPONIVEL = Boolean(API && CONFIG.apiKey && CONFIG.projectId);
 
-let _auth;
-function auth() {
-    if (!_auth) _auth = getAuth(initializeApp(CONFIG, 'liberty-proprietario'));
-    return _auth;
+// Duas instâncias do Auth: uma só para o SMS e outra para a conta de e-mail e senha
+// (cada uma guarda um usuário por vez). Nada fica salvo no navegador entre as visitas.
+const _auths = {};
+function auth(nome = 'sms') {
+    if (!_auths[nome]) _auths[nome] = getAuth(initializeApp(CONFIG, `liberty-proprietario-${nome}`));
+    return _auths[nome];
 }
 
 const indisponivel = () =>
@@ -45,6 +55,7 @@ async function chamar(rota, corpo) {
             'rede',
         );
     }
+    if (resp.ok && corpo.prestacao) return resp.blob();
     const dados = await resp.json().catch(() => ({}));
     if (resp.ok) return dados;
     throw new PortalError(
@@ -64,6 +75,13 @@ const SMS = {
     'auth/invalid-app-credential': ['Não foi possível validar que você não é um robô.', 'A verificação de segurança falhou.', 'Recarregue a página e tente de novo.'],
     'auth/unauthorized-domain': ['Este endereço ainda não foi liberado.', 'O domínio do site não está autorizado no sistema de SMS.', 'Fale com a Liberty Car para liberar o acesso.'],
     'auth/network-request-failed': ['Sem conexão.', 'Não foi possível chegar ao serviço de SMS.', 'Confira sua internet e tente de novo.'],
+    'auth/email-already-in-use': ['Este e-mail já tem conta.', 'Já existe um cadastro com este e-mail.', 'Use outro e-mail ou, se a conta é sua, volte e entre com e-mail e senha.'],
+    'auth/weak-password': ['Senha fraca.', 'A senha não atende ao mínimo de segurança.', 'Use 10 ou mais caracteres, com letras e números.'],
+    'auth/invalid-email': ['E-mail inválido.', 'O endereço não tem o formato de um e-mail.', 'Confira se não faltou o @ ou o domínio.'],
+    'auth/invalid-credential': ['E-mail ou senha incorretos.', 'Os dados não conferem com nenhuma conta de proprietário.', 'Confira os dados ou use "Esqueci minha senha".'],
+    'auth/user-not-found': ['E-mail ou senha incorretos.', 'Os dados não conferem com nenhuma conta de proprietário.', 'Confira os dados ou use "Primeiro acesso".'],
+    'auth/wrong-password': ['E-mail ou senha incorretos.', 'Os dados não conferem com nenhuma conta de proprietário.', 'Confira os dados ou use "Esqueci minha senha".'],
+    'auth/operation-not-allowed': ['Cadastro por e-mail indisponível.', 'O login por e-mail e senha não está ativo neste sistema.', 'Fale com a Liberty Car para liberar.'],
 };
 
 function erroSms(e) {
@@ -96,19 +114,68 @@ export async function enviarCodigo(cpf, celular, alvo) {
     }
 }
 
-// Passo 2: confere o código e busca as quitações do proprietário.
+// Passo 2: confere o código. Devolve se o CPF já tem conta (aí é só entrar com e-mail e senha).
 export async function confirmarCodigo(cpf, codigo) {
     if (!_confirmacao) throw erroSms(null);
     try {
         const { user } = await _confirmacao.confirm(codigo);
-        const idToken = await user.getIdToken();
-        const { quitacoes } = await chamar('quitacoes', { cpf, idToken });
+        const { jaTemConta } = await chamar('confirmar', { cpf, idToken: await user.getIdToken() });
         _confirmacao = null;
-        return quitacoes;
+        if (jaTemConta) await signOut(auth()).catch(() => {});
+        return { jaTemConta };
+    } catch (e) {
+        throw erroSms(e);
+    }
+}
+
+async function buscarQuitacoes() {
+    const idToken = await auth('conta').currentUser.getIdToken();
+    const { quitacoes } = await chamar('quitacoes', { idToken });
+    // O token fica apenas em memória enquanto o cartão estiver aberto.
+    return quitacoes.map((q) => ({
+        ...q,
+        abrirContrato: q.temPrestacao ? () => chamar('quitacoes', { idToken, prestacao: q.id }) : null,
+    }));
+}
+
+// Passo 3 (primeiro acesso): a senha vai direto ao Firebase (que guarda só o hash com sal) e o sistema recebe apenas o token.
+export async function criarConta({ cpf, nome, celular, email, senha }) {
+    let usuario;
+    try {
+        if (!auth().currentUser) throw erroSms({ code: 'auth/code-expired' });
+        const tokenCelular = await auth().currentUser.getIdToken();
+        ({ user: usuario } = await createUserWithEmailAndPassword(auth('conta'), String(email).trim(), senha));
+        await chamar('cadastro', { cpf, nome, celular, tokenCelular, tokenEmail: await usuario.getIdToken(), aceite: true });
+        await signOut(auth()).catch(() => {});
+        return await buscarQuitacoes();
+    } catch (e) {
+        // Não deixa conta de e-mail órfã se o cadastro no sistema falhou.
+        if (usuario) await usuario.delete().catch(() => {});
+        throw erroSms(e);
+    } finally {
+        signOut(auth('conta')).catch(() => {});
+    }
+}
+
+// Próximos acessos: e-mail e senha.
+export async function entrar(email, senha) {
+    if (!PROPRIETARIO_DISPONIVEL) throw indisponivel();
+    try {
+        await signInWithEmailAndPassword(auth('conta'), String(email).trim(), senha);
+        return await buscarQuitacoes();
     } catch (e) {
         throw erroSms(e);
     } finally {
-        // Nada fica logado neste navegador.
-        if (!_confirmacao) signOut(auth()).catch(() => {});
+        signOut(auth('conta')).catch(() => {});
+    }
+}
+
+export async function redefinirSenha(email) {
+    if (!PROPRIETARIO_DISPONIVEL) throw indisponivel();
+    try {
+        await sendPasswordResetEmail(auth('conta'), String(email).trim());
+    } catch (e) {
+        // Não revela se o e-mail existe: só avisa de problemas que não dizem isso.
+        if (e?.code !== 'auth/user-not-found') throw erroSms(e);
     }
 }

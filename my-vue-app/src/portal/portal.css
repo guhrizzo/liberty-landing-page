@@ -269,6 +269,11 @@
     color: var(--txt);
     font-size: 1rem;
 }
+.portal-input input:is(:autofill, :-webkit-autofill) {
+    box-shadow: inset 0 0 0 1000px var(--bg);
+    -webkit-text-fill-color: var(--txt);
+    caret-color: var(--txt);
+}
 .portal-eye { background: none; border: 0; color: inherit; cursor: pointer; display: grid; }
 
 .portal-btn {
@@ -480,3 +485,17 @@
 /* Primeiro acesso: mesma altura dos outros botões de método */
 .portal-first { padding: 0.95rem 1.25rem; border: 1px solid transparent; box-sizing: border-box; font-size: 1rem; line-height: normal; gap: 0.75rem; }
 .portal-first-text strong { font-size: 1rem; font-weight: 600; line-height: normal; }
+
+/* Cadastro do proprietário: explicação do CPF e aceite */
+.prop-lgpd { padding: 0.9rem 1rem; border-radius: 0.9rem; border: 1px solid rgba(74, 222, 128, 0.3); background: rgba(74, 222, 128, 0.07); font-size: 0.82rem; line-height: 1.55; }
+.prop-lgpd strong { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem; color: #4ade80; }
+.prop-lgpd ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; color: var(--muted); }
+.prop-lgpd b { color: #fff; font-weight: 600; }
+.prop-aceite { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.85rem; line-height: 1.5; color: var(--muted); cursor: pointer; }
+.prop-aceite input { margin-top: 0.2rem; accent-color: #2563eb; width: 1rem; height: 1rem; flex-shrink: 0; }
+
+.prop-contrato { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 1rem 0; }
+.prop-contrato .portal-link { color: inherit; font-weight: 600; padding: .4rem 0; }
+.prop-contrato .portal-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.prop-contrato iframe, .prop-contrato img { display: block; width: 100%; border: 0; border-radius: .5rem; }
+.prop-contrato iframe { height: min(65vh, 42rem); }
