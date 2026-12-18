@@ -2,7 +2,6 @@
 .broken-car-section {
     position: relative;
     width: 100%;
-    min-height: 100vh; /* Melhor que margin-top fixo */
 }
 
 .img-car-hero {
@@ -37,8 +36,13 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    opacity: 0;
     z-index: 0;
     pointer-events: none;
+}
+
+.hero-video.is-playing {
+    opacity: 1;
 }
 
 /* Overlay único (fade + vinheta) numa só camada, para não piscar no scroll */
@@ -240,14 +244,20 @@
     .hero-scroll { animation: none; }
 }
 
+@media (max-width: 768px), (pointer: coarse) {
+    .img-car-hero {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding-block: 90px 70px;
+    }
+}
+
 /* --- Media Queries Mobile --- */
 @media (max-width: 768px) {
     .img-car-hero {
-        height: 101dvh;
         background-image: url('assets/PictureCar.png');
         align-items: center;
-        padding-top: 90px;
-        padding-bottom: 70px;
     }
 
     .img-car-hero::before {

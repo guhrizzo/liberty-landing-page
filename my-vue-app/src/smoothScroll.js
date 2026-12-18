@@ -4,9 +4,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
+// Evita recalcular a fixação quando a barra do navegador móvel muda de altura.
+export const desktopScroll = '(min-width: 769px) and (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)';
+
 export function enableSmoothScroll(wrapper, content) {
     const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add(desktopScroll, () => {
         const smoother = ScrollSmoother.create({ wrapper, content, smooth: 0.8 });
         return () => smoother.kill();
     });

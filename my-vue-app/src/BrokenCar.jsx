@@ -3,17 +3,33 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, MessageCircle, Check, ChevronDown } from 'lucide-react';
-import { scrollToSection } from './smoothScroll';
+import { desktopScroll, scrollToSection } from './smoothScroll';
 
 const WHATSAPP_URL = `https://wa.me/5514998659046?text=${encodeURIComponent('Vim pelo site, gostaria de vender meu veículo financiado, pode me orientar ?')}`;
 
 function BrokenCar() {
     const heroRef = useRef(null);
+    const videoRef = useRef(null);
+
+    useEffect(() => {
+        const video = videoRef.current;
+        // No modo de pouca energia, o iOS pode exigir um gesto para iniciar.
+        const retry = () => {
+            if (video.paused && !video.error) {
+                video.muted = true;
+                video.play().catch(() => {
+                    // A imagem de fundo continua visível se o iOS bloquear a reprodução.
+                });
+            }
+        };
+        document.addEventListener('touchend', retry, { passive: true, once: true });
+        return () => document.removeEventListener('touchend', retry);
+    }, []);
 
     // Efeito "cortina": o hero fica fixo e a próxima seção sobe por cima dele
     useEffect(() => {
         const media = gsap.matchMedia();
-        media.add('(prefers-reduced-motion: no-preference)', () => {
+        media.add(desktopScroll, () => {
             const hero = heroRef.current;
             const curtain = hero.querySelector('.hero-curtain');
             // Fixa o hero e escurece levemente conforme a seção cobre
@@ -39,6 +55,11 @@ function BrokenCar() {
             <div className="img-car-hero" ref={heroRef}>
                 <div className="hero-curtain" />
                 <video
+                    ref={videoRef}
+                    aria-hidden="true"
+                    onPlaying={e => e.currentTarget.classList.add('is-playing')}
+                    onPause={e => e.currentTarget.classList.remove('is-playing')}
+                    onError={e => e.currentTarget.classList.remove('is-playing')}
                     className="hero-video"
                     src="/hero-video.mp4"
                     autoPlay
